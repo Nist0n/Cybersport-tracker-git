@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fragment Result API</string>
+    <string name="screen_title">Fragment Result API</string>
+    <string name="screen_subtitle">Практика №6 · обмен данными между фрагментами</string>
+    <string name="data_fragment_title">DataFragment</string>
+    <string name="data_fragment_hint">Введите текст и отправьте его через setFragmentResult</string>
+    <string name="input_hint">Текст сообщения</string>
+    <string name="button_send">Отправить в BottomSheetFragment</string>
+    <string name="button_close">Закрыть</string>
+    <string name="bottom_sheet_title">BottomSheetFragment</string>
+    <string name="bottom_sheet_hint">Текст получен через FragmentResultListener</string>
+    <string name="bottom_sheet_empty">Сообщение не получено</string>
+    <string name="request_key_value">requestKey = %1$s</string>
+    <string name="api_note">DataFragment сохраняет строку в Bundle и вызывает setFragmentResult с ключом requestKey. BottomSheetFragment подписывается на этот ключ через setFragmentResultListener и показывает полученный текст.</string>
+</resources>

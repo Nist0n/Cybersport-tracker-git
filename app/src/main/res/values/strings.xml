@@ -69,4 +69,21 @@
     <string name="profile_guest_title">Гость</string>
     <string name="profile_guest_message">Войдите, чтобы сохранять команды, подписки и прогнозы</string>
     <string name="profile_role">Аккаунт Cybersport Tracker</string>
+
+    <!-- Навигация и новые экраны -->
+    <string name="nav_favorites">Избранное</string>
+    <string name="favorites_title">Избранное</string>
+    <string name="favorites_subtitle">Сохранённые команды</string>
+    <string name="favorites_empty_title">Пока нет избранных команд</string>
+    <string name="favorites_empty_subtitle">Добавьте команду в избранное звёздочкой в списке</string>
+    <string name="favorites_guest_message">Войдите, чтобы сохранять команды и видеть их здесь</string>
+
+    <string name="profile_title">Профиль</string>
+    <string name="profile_subtitle">Данные аккаунта</string>
+    <string name="profile_guest_card_title">Гостевой режим</string>
+    <string name="profile_authorized_role">Авторизованный пользователь</string>
+    <string name="profile_section_account">Учётная запись</string>
+    <string name="profile_row_login">Логин</string>
+    <string name="profile_row_email">E-mail</string>
+    <string name="profile_row_favorites">Избранных команд</string>
 </resources>

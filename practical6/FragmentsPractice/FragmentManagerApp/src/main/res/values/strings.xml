@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fragment Manager</string>
+    <string name="screen_subtitle">Список и детали: два фрагмента и общий ViewModel</string>
+    <string name="details_hint">Выберите страну в списке выше</string>
+    <string name="details_capital">Столица: %1$s</string>
+    <string name="info_region">Регион</string>
+    <string name="info_population">Население</string>
+    <string name="info_area">Площадь</string>
+    <string name="info_language">Язык</string>
+    <string name="info_currency">Валюта</string>
+    <string name="value_population">%1$s чел.</string>
+    <string name="value_area">%1$s км²</string>
+</resources>

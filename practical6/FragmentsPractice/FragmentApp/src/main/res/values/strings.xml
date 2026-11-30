@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FragmentApp</string>
+    <string name="screen_title">Список дел</string>
+    <string name="screen_subtitle">Практика №6 · статический фрагмент с Bundle</string>
+    <string name="student_number">Номер по списку: %1$d</string>
+    <string name="progress">Выполнено %1$d из %2$d</string>
+    <string name="status_done">Выполнено</string>
+    <string name="status_pending">Не выполнено</string>
+</resources>

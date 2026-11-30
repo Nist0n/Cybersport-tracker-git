@@ -2,51 +2,37 @@ package ru.mirea.pavlovve.cybersporttracker;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import ru.mirea.pavlovve.cybersporttracker.domain.models.Team;
-import ru.mirea.pavlovve.cybersporttracker.domain.models.User;
-import ru.mirea.pavlovve.cybersporttracker.presentation.AppContainer;
 import ru.mirea.pavlovve.cybersporttracker.presentation.LoginActivity;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teamdetails.TeamDetailsActivity;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsAdapter;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsUiState;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsViewModel;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsViewModelFactory;
+import ru.mirea.pavlovve.cybersporttracker.presentation.favorites.FavoritesFragment;
+import ru.mirea.pavlovve.cybersporttracker.presentation.profile.ProfileFragment;
+import ru.mirea.pavlovve.cybersporttracker.presentation.teamdetails.TeamDetailsFragment;
+import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsFragment;
 
-public class MainActivity extends AppCompatActivity implements TeamsAdapter.Listener {
+/**
+ * Activity-хост для фрагментов приложения.
+ *
+ * <p>Экраны «Команды», «Избранное» и «Профиль» — отдельные фрагменты,
+ * переключаемые через BottomNavigationView. Карточка команды открывается
+ * транзакцией с {@code addToBackStack()}, поэтому системная кнопка «Назад»
+ * возвращает к предыдущему экрану.</p>
+ */
+public class MainActivity extends AppCompatActivity {
 
-    private TeamsViewModel viewModel;
-    private TeamsAdapter adapter;
+    private static final String DETAILS_TAG = "team_details";
 
-    private RecyclerView recyclerView;
-    private View loadingView;
-    private View emptyView;
-    private TextView emptyTitle;
-    private TextView emptySubtitle;
-    private View retryButton;
-    private TextView countView;
-    private MaterialCardView guestCard;
-    private EditText searchInput;
-    private User currentUser;
+    private BottomNavigationView bottomNavigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,146 +47,77 @@ public class MainActivity extends AppCompatActivity implements TeamsAdapter.List
             return insets;
         });
 
-        AppContainer container = AppContainer.get(this);
-        viewModel = new ViewModelProvider(this, new TeamsViewModelFactory(container))
-                .get(TeamsViewModel.class);
-
-        recyclerView = findViewById(R.id.recyclerTeams);
-        loadingView = findViewById(R.id.loadingView);
-        emptyView = findViewById(R.id.emptyView);
-        emptyTitle = findViewById(R.id.textEmptyTitle);
-        emptySubtitle = findViewById(R.id.textEmptySubtitle);
-        retryButton = findViewById(R.id.buttonRetry);
-        countView = findViewById(R.id.textTeamsCount);
-        guestCard = findViewById(R.id.cardGuestHint);
-        searchInput = findViewById(R.id.editSearch);
-
-        adapter = new TeamsAdapter(this);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(adapter);
-        recyclerView.setHasFixedSize(true);
-
-        findViewById(R.id.buttonProfile).setOnClickListener(v -> showProfile());
-        findViewById(R.id.buttonGuestLogin).setOnClickListener(v -> openLogin());
-        retryButton.setOnClickListener(v -> viewModel.retry());
-
-        setupSearch();
-        setupFilters();
-
-        viewModel.getState().observe(this, this::render);
-        viewModel.getMessage().observe(this, messageRes ->
-                Snackbar.make(root, messageRes, Snackbar.LENGTH_LONG).show());
-        viewModel.getLoggedOut().observe(this, loggedOut -> {
-            if (Boolean.TRUE.equals(loggedOut)) {
-                openLogin();
-            }
+        bottomNavigation = findViewById(R.id.bottomNavigation);
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            openTab(item.getItemId());
+            return true;
         });
-    }
 
-    private void setupSearch() {
-        searchInput.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                viewModel.setQuery(s == null ? "" : s.toString());
-            }
-        });
-    }
-
-    private void setupFilters() {
-        ChipGroup chipGroup = findViewById(R.id.chipGroup);
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                return;
-            }
-            int checkedId = checkedIds.get(0);
-            if (checkedId == R.id.chipEmea) {
-                viewModel.setCountry("EMEA");
-            } else if (checkedId == R.id.chipKorea) {
-                viewModel.setCountry("KOREA");
-            } else if (checkedId == R.id.chipNorthAmerica) {
-                viewModel.setCountry("NORTH AMERICA");
-            } else if (checkedId == R.id.chipChina) {
-                viewModel.setCountry("CHINA");
-            } else {
-                viewModel.setCountry("");
-            }
-        });
-    }
-
-    private void render(TeamsUiState state) {
-        currentUser = state.getUser();
-        adapter.submitList(state.getTeams());
-
-        boolean hasError = state.hasError();
-        boolean showList = !state.isLoading() && !hasError && !state.isEmpty();
-        recyclerView.setVisibility(showList ? View.VISIBLE : View.INVISIBLE);
-        loadingView.setVisibility(state.isLoading() ? View.VISIBLE : View.GONE);
-        emptyView.setVisibility(!state.isLoading() && (state.isEmpty() || hasError)
-                ? View.VISIBLE
-                : View.GONE);
-        guestCard.setVisibility(state.isAuthorized() ? View.GONE : View.VISIBLE);
-
-        if (hasError) {
-            emptyTitle.setText(R.string.teams_error_title);
-            emptySubtitle.setText(R.string.teams_error_subtitle);
-            retryButton.setVisibility(View.VISIBLE);
+        if (savedInstanceState == null) {
+            openTab(R.id.nav_teams);
         } else {
-            emptyTitle.setText(R.string.teams_empty_title);
-            emptySubtitle.setText(R.string.teams_empty_subtitle);
-            retryButton.setVisibility(View.GONE);
-        }
-
-        if (state.isLoading()) {
-            countView.setText(R.string.teams_loading);
-        } else if (hasError) {
-            countView.setText(R.string.teams_error_count);
-        } else if (state.hasFilter()) {
-            countView.setText(getString(R.string.teams_found, state.getFoundCount()));
-        } else {
-            countView.setText(getString(R.string.teams_total, state.getTotalCount()));
+            syncBottomNavWithRestoredFragment();
         }
     }
 
-    private void showProfile() {
-        if (currentUser == null) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.profile_guest_title)
-                    .setMessage(R.string.profile_guest_message)
-                    .setPositiveButton(R.string.btn_sign_in, (dialog, which) -> openLogin())
-                    .setNegativeButton(R.string.action_close, null)
-                    .show();
+    /** После поворота экрана восстанавливает подсветку вкладки без новой транзакции. */
+    private void syncBottomNavWithRestoredFragment() {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        int itemId = R.id.nav_teams;
+        if (current instanceof FavoritesFragment) {
+            itemId = R.id.nav_favorites;
+        } else if (current instanceof ProfileFragment) {
+            itemId = R.id.nav_profile;
+        }
+        bottomNavigation.getMenu().findItem(itemId).setChecked(true);
+    }
+
+    private void openTab(int itemId) {
+        Class<? extends Fragment> target = tabFragment(itemId);
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment current = fragmentManager.findFragmentById(R.id.fragmentContainer);
+        if (current != null && target.isInstance(current)) {
+            setBottomNavVisible(true);
             return;
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(currentUser.getNickname())
-                .setMessage(currentUser.getEmail() + "\n\n" + getString(R.string.profile_role))
-                .setPositiveButton(R.string.btn_logout, (dialog, which) -> viewModel.logout())
-                .setNegativeButton(R.string.action_close, null)
-                .show();
+        fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, target, null)
+                .commit();
+        setBottomNavVisible(true);
     }
 
-    private void openLogin() {
+    private Class<? extends Fragment> tabFragment(int itemId) {
+        if (itemId == R.id.nav_favorites) {
+            return FavoritesFragment.class;
+        }
+        if (itemId == R.id.nav_profile) {
+            return ProfileFragment.class;
+        }
+        return TeamsFragment.class;
+    }
+
+    /** Открывает карточку команды и добавляет транзакцию в бэк-стек. */
+    public void openTeamDetails(int teamId) {
+        setBottomNavVisible(false);
+        getSupportFragmentManager().beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, TeamDetailsFragment.newInstance(teamId),
+                        DETAILS_TAG)
+                .addToBackStack(DETAILS_TAG)
+                .commit();
+    }
+
+    /** Нижняя навигация скрывается на экране карточки, чтобы не мешать контенту. */
+    public void setBottomNavVisible(boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.GONE;
+        bottomNavigation.setVisibility(visibility);
+        findViewById(R.id.navigationDivider).setVisibility(visibility);
+    }
+
+    public void openLogin() {
         startActivity(new Intent(this, LoginActivity.class));
         finish();
-    }
-
-    @Override
-    public void onTeamClick(Team team) {
-        Intent intent = new Intent(this, TeamDetailsActivity.class);
-        intent.putExtra(TeamDetailsActivity.EXTRA_TEAM_ID, team.getId());
-        startActivity(intent);
-    }
-
-    @Override
-    public void onFavoriteClick(Team team) {
-        viewModel.toggleFavorite(team);
     }
 }

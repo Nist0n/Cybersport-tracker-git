@@ -5,16 +5,15 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
@@ -25,6 +24,7 @@ import com.squareup.picasso.Picasso;
 import java.util.List;
 import java.util.Locale;
 
+import ru.mirea.pavlovve.cybersporttracker.MainActivity;
 import ru.mirea.pavlovve.cybersporttracker.R;
 import ru.mirea.pavlovve.cybersporttracker.domain.models.Match;
 import ru.mirea.pavlovve.cybersporttracker.domain.models.Team;
@@ -32,58 +32,70 @@ import ru.mirea.pavlovve.cybersporttracker.presentation.AppContainer;
 import ru.mirea.pavlovve.cybersporttracker.presentation.LoginActivity;
 import ru.mirea.pavlovve.cybersporttracker.presentation.common.RegionNames;
 
-public class TeamDetailsActivity extends AppCompatActivity {
+public class TeamDetailsFragment extends Fragment {
 
-    public static final String EXTRA_TEAM_ID = "extra_team_id";
+    private static final String ARG_TEAM_ID = "arg_team_id";
 
     private TeamDetailsViewModel viewModel;
-    private ScrollViewState state;
     private View root;
     private boolean errorShown;
+    private boolean authorized;
 
     private View contentView;
     private CircularProgressIndicator progressView;
 
+    public static TeamDetailsFragment newInstance(int teamId) {
+        Bundle arguments = new Bundle();
+        arguments.putInt(ARG_TEAM_ID, teamId);
+        TeamDetailsFragment fragment = new TeamDetailsFragment();
+        fragment.setArguments(arguments);
+        return fragment;
+    }
+
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_team_details);
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_team_details, container, false);
+    }
 
-        View root = findViewById(R.id.detailsRoot);
-        this.root = root;
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        root = view;
 
-        int teamId = getIntent().getIntExtra(EXTRA_TEAM_ID, -1);
+        int teamId = requireArguments().getInt(ARG_TEAM_ID, -1);
         if (teamId <= 0) {
-            finish();
+            getParentFragmentManager().popBackStack();
             return;
         }
 
-        AppContainer container = AppContainer.get(this);
-        viewModel = new ViewModelProvider(this, new TeamDetailsViewModelFactory(container, teamId))
+        AppContainer container = AppContainer.get(requireContext());
+        viewModel = new ViewModelProvider(this,
+                new TeamDetailsViewModelFactory(container, teamId))
                 .get(TeamDetailsViewModel.class);
 
-        contentView = findViewById(R.id.detailsContent);
-        progressView = findViewById(R.id.progressDetails);
-        state = new ScrollViewState();
+        contentView = view.findViewById(R.id.detailsContent);
+        progressView = view.findViewById(R.id.progressDetails);
 
-        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
-        findViewById(R.id.buttonFavoriteDetails).setOnClickListener(v -> {
-            if (state.authorized) {
+        view.findViewById(R.id.buttonBack).setOnClickListener(v ->
+                getParentFragmentManager().popBackStack());
+        view.findViewById(R.id.buttonFavoriteDetails).setOnClickListener(v -> {
+            if (authorized) {
                 viewModel.toggleFavorite();
             } else {
-                startActivity(new Intent(this, LoginActivity.class));
+                startActivity(new Intent(requireContext(), LoginActivity.class));
             }
         });
 
-        viewModel.getState().observe(this, this::render);
-        viewModel.getMessage().observe(this, messageRes ->
-                Snackbar.make(root, messageRes, Snackbar.LENGTH_LONG).show());
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).setBottomNavVisible(false);
+        }
+
+        viewModel.getState().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getMessage().observe(getViewLifecycleOwner(), messageRes ->
+                Snackbar.make(view, messageRes, Snackbar.LENGTH_LONG).show());
     }
 
     private void render(TeamDetailsUiState uiState) {
@@ -104,7 +116,7 @@ public class TeamDetailsActivity extends AppCompatActivity {
         errorShown = false;
 
         if (uiState.isNotFound()) {
-            finish();
+            getParentFragmentManager().popBackStack();
             return;
         }
         Team team = uiState.getTeam();
@@ -112,12 +124,11 @@ public class TeamDetailsActivity extends AppCompatActivity {
             return;
         }
 
-        state.authorized = uiState.isAuthorized();
-
+        authorized = uiState.isAuthorized();
         bindLogo(team);
-        ((TextView) findViewById(R.id.textDetailTag)).setText(team.getTag());
-        ((TextView) findViewById(R.id.textDetailName)).setText(team.getName());
-        ((TextView) findViewById(R.id.textDetailMeta)).setText(buildMeta(team));
+        ((TextView) root.findViewById(R.id.textDetailTag)).setText(team.getTag());
+        ((TextView) root.findViewById(R.id.textDetailName)).setText(team.getName());
+        ((TextView) root.findViewById(R.id.textDetailMeta)).setText(buildMeta(team));
 
         bindPlayers(team);
         bindMatches(uiState.getMatches());
@@ -127,7 +138,7 @@ public class TeamDetailsActivity extends AppCompatActivity {
 
     /** Логотип команды загружается Picasso из сети с заглушкой и обработкой ошибки. */
     private void bindLogo(Team team) {
-        ImageView logoView = findViewById(R.id.imageDetailLogo);
+        ImageView logoView = root.findViewById(R.id.imageDetailLogo);
         String logoUrl = team.getLogoUrl();
         if (logoUrl == null || logoUrl.isEmpty()) {
             Picasso.get().cancelRequest(logoView);
@@ -154,9 +165,9 @@ public class TeamDetailsActivity extends AppCompatActivity {
     }
 
     private void bindPlayers(Team team) {
-        LinearLayout container = findViewById(R.id.playersContainer);
+        LinearLayout container = root.findViewById(R.id.playersContainer);
         container.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
         List<String> players = team.getPlayers();
         if (players.isEmpty()) {
             addEmptyRow(container, R.string.team_players_empty);
@@ -173,13 +184,13 @@ public class TeamDetailsActivity extends AppCompatActivity {
     }
 
     private void bindMatches(List<Match> matches) {
-        LinearLayout container = findViewById(R.id.matchesContainer);
+        LinearLayout container = root.findViewById(R.id.matchesContainer);
         container.removeAllViews();
         if (matches.isEmpty()) {
             addEmptyRow(container, R.string.team_matches_empty);
             return;
         }
-        LayoutInflater inflater = LayoutInflater.from(this);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (Match match : matches) {
             View row = inflater.inflate(R.layout.item_match_compact, container, false);
             ((TextView) row.findViewById(R.id.textMatchTitle)).setText(
@@ -195,7 +206,7 @@ public class TeamDetailsActivity extends AppCompatActivity {
     }
 
     private void bindInfo(Team team) {
-        LinearLayout container = findViewById(R.id.infoContainer);
+        LinearLayout container = root.findViewById(R.id.infoContainer);
         container.removeAllViews();
         addInfoRow(container, R.drawable.ic_flag, R.string.team_info_country,
                 RegionNames.display(team.getCountry()));
@@ -208,17 +219,17 @@ public class TeamDetailsActivity extends AppCompatActivity {
     }
 
     private void bindFavoriteButton(TeamDetailsUiState uiState) {
-        MaterialButton button = findViewById(R.id.buttonFavoriteDetails);
+        MaterialButton button = root.findViewById(R.id.buttonFavoriteDetails);
         if (!uiState.isAuthorized()) {
             button.setText(R.string.teams_login_hint);
             button.setIconResource(R.drawable.ic_lock);
             button.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.surface_elevated)));
-            button.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                    ContextCompat.getColor(requireContext(), R.color.surface_elevated)));
+            button.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
             button.setIconTint(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.text_secondary)));
+                    ContextCompat.getColor(requireContext(), R.color.text_secondary)));
             button.setStrokeColor(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.border)));
+                    ContextCompat.getColor(requireContext(), R.color.border)));
             button.setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.stroke_width));
             return;
         }
@@ -226,27 +237,28 @@ public class TeamDetailsActivity extends AppCompatActivity {
             button.setText(R.string.team_in_favorites);
             button.setIconResource(R.drawable.ic_favorite);
             button.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.surface_elevated)));
-            button.setTextColor(ContextCompat.getColor(this, R.color.primary));
+                    ContextCompat.getColor(requireContext(), R.color.surface_elevated)));
+            button.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary));
             button.setIconTint(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.primary)));
+                    ContextCompat.getColor(requireContext(), R.color.primary)));
             button.setStrokeColor(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.primary)));
+                    ContextCompat.getColor(requireContext(), R.color.primary)));
             button.setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.stroke_width));
         } else {
             button.setText(R.string.team_add_favorite);
             button.setIconResource(R.drawable.ic_favorite_border);
             button.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.primary)));
-            button.setTextColor(ContextCompat.getColor(this, R.color.white));
+                    ContextCompat.getColor(requireContext(), R.color.primary)));
+            button.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
             button.setIconTint(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.white)));
+                    ContextCompat.getColor(requireContext(), R.color.white)));
             button.setStrokeWidth(0);
         }
     }
 
     private void addInfoRow(LinearLayout container, int iconRes, int labelRes, String value) {
-        View row = LayoutInflater.from(this).inflate(R.layout.item_info_row, container, false);
+        View row = LayoutInflater.from(requireContext())
+                .inflate(R.layout.item_info_row, container, false);
         ((ImageView) row.findViewById(R.id.imageInfoIcon)).setImageResource(iconRes);
         ((TextView) row.findViewById(R.id.textInfoLabel)).setText(labelRes);
         ((TextView) row.findViewById(R.id.textInfoValue)).setText(value);
@@ -254,16 +266,24 @@ public class TeamDetailsActivity extends AppCompatActivity {
     }
 
     private void addEmptyRow(LinearLayout container, int textRes) {
-        TextView textView = new TextView(this);
+        TextView textView = new TextView(requireContext());
         textView.setText(textRes);
-        textView.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
         textView.setTextSize(14);
         int padding = getResources().getDimensionPixelSize(R.dimen.spacing_12);
         textView.setPadding(0, padding, 0, padding);
         container.addView(textView);
     }
 
-    private static final class ScrollViewState {
-        private boolean authorized;
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).setBottomNavVisible(true);
+        }
+        root = null;
+        contentView = null;
+        progressView = null;
     }
 }
+
