@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Navigation Drawer</string>
+    <string name="drawer_open">Открыть меню</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_tournaments">Турниры</string>
+    <string name="nav_teams">Команды</string>
+    <string name="nav_about">О приложении</string>
+
+    <string name="drawer_header_title">Cybersport Tracker</string>
+    <string name="drawer_header_subtitle">Практическая работа №7</string>
+
+    <string name="home_title">Главный экран</string>
+    <string name="home_subtitle">Добро пожаловать! Откройте боковое меню кнопкой в левом верхнем углу, чтобы перейти в другой раздел.</string>
+    <string name="tournaments_title">Турниры</string>
+    <string name="tournaments_subtitle">Активные турниры: Worlds 2026, ESL Pro League S21, BLAST Premier Spring.</string>
+    <string name="teams_title">Команды</string>
+    <string name="teams_subtitle">NAVI, FaZe Clan, G2 Esports, Team Spirit и Team Vitality — в избранном.</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_subtitle">Демонстрация Navigation Component с Navigation Drawer. Нажмите «Назад» при открытом меню — оно закроется.</string>
+
+    <string name="section_hint">Раздел открывается через NavController и NavigationView. Панель навигации выделяет активный пункт автоматически.</string>
+</resources>

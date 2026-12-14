@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bottom Navigation</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_matches">Матчи</string>
+    <string name="nav_rating">Рейтинг</string>
+    <string name="nav_profile">Профиль</string>
+
+    <string name="home_title">Киберспортивный хаб</string>
+    <string name="home_subtitle">Свежие результаты, расписание и аналитика турниров. Переключайте разделы нижней панелью навигации.</string>
+    <string name="matches_title">Расписание матчей</string>
+    <string name="matches_subtitle">Три ближайших встречи: NAVI — G2, FaZe — Spirit, Vitality — MOUZ.</string>
+    <string name="rating_title">Мировой рейтинг</string>
+    <string name="rating_subtitle">1. NAVI  2. FaZe  3. G2  4. Team Spirit  5. Vitality</string>
+    <string name="profile_title">Профиль игрока</string>
+    <string name="profile_subtitle">Гость · 3 избранные команды · 12 прогнозов</string>
+
+    <string name="badge">Практическая работа №7</string>
+    <string name="section_hint">Раздел реализован с помощью Navigation Component и BottomNavigationView.</string>
+</resources>

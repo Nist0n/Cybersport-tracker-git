@@ -9,30 +9,28 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import ru.mirea.pavlovve.cybersporttracker.presentation.LoginActivity;
-import ru.mirea.pavlovve.cybersporttracker.presentation.favorites.FavoritesFragment;
-import ru.mirea.pavlovve.cybersporttracker.presentation.profile.ProfileFragment;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teamdetails.TeamDetailsFragment;
-import ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsFragment;
 
 /**
- * Activity-хост для фрагментов приложения.
+ * Главная Activity приложения Cybersport Tracker.
  *
- * <p>Экраны «Команды», «Избранное» и «Профиль» — отдельные фрагменты,
- * переключаемые через BottomNavigationView. Карточка команды открывается
- * транзакцией с {@code addToBackStack()}, поэтому системная кнопка «Назад»
- * возвращает к предыдущему экрану.</p>
+ * <p>Навигация реализована через Android Navigation Component: NavHostFragment
+ * с графом {@code nav_main} и BottomNavigationView, связанный с NavController
+ * через {@link NavigationUI}. Экран деталей команды является вложенным пунктом
+ * назначения, поэтому нижняя панель на нём скрывается.</p>
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String DETAILS_TAG = "team_details";
-
     private BottomNavigationView bottomNavigation;
+    private NavController navController;
+    private AppBarConfiguration appBarConfiguration;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,73 +45,51 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        NavHostFragment navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.navHostFragment);
+        if (navHostFragment == null) {
+            throw new IllegalStateException("NavHostFragment не найден");
+        }
+        navController = navHostFragment.getNavController();
         bottomNavigation = findViewById(R.id.bottomNavigation);
-        bottomNavigation.setOnItemSelectedListener(item -> {
-            openTab(item.getItemId());
-            return true;
+
+        appBarConfiguration = new AppBarConfiguration.Builder(
+                R.id.teamsFragment,
+                R.id.favoritesFragment,
+                R.id.logosFragment,
+                R.id.profileFragment)
+                .build();
+
+        NavigationUI.setupWithNavController(bottomNavigation, navController);
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            boolean topLevel = appBarConfiguration.getTopLevelDestinations()
+                    .contains(destination.getId());
+            setBottomNavVisible(topLevel);
         });
-
-        if (savedInstanceState == null) {
-            openTab(R.id.nav_teams);
-        } else {
-            syncBottomNavWithRestoredFragment();
-        }
     }
 
-    /** После поворота экрана восстанавливает подсветку вкладки без новой транзакции. */
-    private void syncBottomNavWithRestoredFragment() {
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
-        int itemId = R.id.nav_teams;
-        if (current instanceof FavoritesFragment) {
-            itemId = R.id.nav_favorites;
-        } else if (current instanceof ProfileFragment) {
-            itemId = R.id.nav_profile;
-        }
-        bottomNavigation.getMenu().findItem(itemId).setChecked(true);
-    }
-
-    private void openTab(int itemId) {
-        Class<? extends Fragment> target = tabFragment(itemId);
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        Fragment current = fragmentManager.findFragmentById(R.id.fragmentContainer);
-        if (current != null && target.isInstance(current)) {
-            setBottomNavVisible(true);
-            return;
-        }
-        fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        fragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainer, target, null)
-                .commit();
-        setBottomNavVisible(true);
-    }
-
-    private Class<? extends Fragment> tabFragment(int itemId) {
-        if (itemId == R.id.nav_favorites) {
-            return FavoritesFragment.class;
-        }
-        if (itemId == R.id.nav_profile) {
-            return ProfileFragment.class;
-        }
-        return TeamsFragment.class;
-    }
-
-    /** Открывает карточку команды и добавляет транзакцию в бэк-стек. */
+    /** Открывает экран детальной информации о команде через NavController. */
     public void openTeamDetails(int teamId) {
-        setBottomNavVisible(false);
-        getSupportFragmentManager().beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainer, TeamDetailsFragment.newInstance(teamId),
-                        DETAILS_TAG)
-                .addToBackStack(DETAILS_TAG)
-                .commit();
+        Bundle arguments = new Bundle();
+        arguments.putInt("teamId", teamId);
+        navController.navigate(R.id.teamDetailsFragment, arguments);
     }
 
-    /** Нижняя навигация скрывается на экране карточки, чтобы не мешать контенту. */
+    /** Показывает или скрывает нижнюю навигацию для вложенных экранов. */
     public void setBottomNavVisible(boolean visible) {
         int visibility = visible ? View.VISIBLE : View.GONE;
-        bottomNavigation.setVisibility(visibility);
-        findViewById(R.id.navigationDivider).setVisibility(visibility);
+        if (bottomNavigation != null) {
+            bottomNavigation.setVisibility(visibility);
+        }
+        View divider = findViewById(R.id.navigationDivider);
+        if (divider != null) {
+            divider.setVisibility(visibility);
+        }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        return navController.navigateUp() || super.onSupportNavigateUp();
     }
 
     public void openLogin() {

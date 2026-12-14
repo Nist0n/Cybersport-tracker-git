@@ -54,4 +54,6 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.cardview)
     implementation(libs.picasso)
+    implementation(libs.navigation.fragment)
+    implementation(libs.navigation.ui)
 }

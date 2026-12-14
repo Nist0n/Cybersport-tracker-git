@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -169,9 +171,10 @@ public class TeamsFragment extends Fragment implements TeamsAdapter.Listener {
 
     @Override
     public void onTeamClick(Team team) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) requireActivity()).openTeamDetails(team.getId());
-        }
+        NavController navController = Navigation.findNavController(requireView());
+        Bundle arguments = new Bundle();
+        arguments.putInt("teamId", team.getId());
+        navController.navigate(R.id.action_teams_to_details, arguments);
     }
 
     @Override

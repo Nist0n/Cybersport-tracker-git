@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/teamsFragment">
+
+    <fragment
+        android:id="@+id/teamsFragment"
+        android:name="ru.mirea.pavlovve.cybersporttracker.presentation.teams.TeamsFragment"
+        android:label="@string/teams_title"
+        tools:layout="@layout/fragment_teams">
+        <action
+            android:id="@+id/action_teams_to_details"
+            app:destination="@id/teamDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/favoritesFragment"
+        android:name="ru.mirea.pavlovve.cybersporttracker.presentation.favorites.FavoritesFragment"
+        android:label="@string/favorites_title"
+        tools:layout="@layout/fragment_favorites">
+        <action
+            android:id="@+id/action_favorites_to_details"
+            app:destination="@id/teamDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="ru.mirea.pavlovve.cybersporttracker.presentation.profile.ProfileFragment"
+        android:label="@string/profile_title"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment
+        android:id="@+id/logosFragment"
+        android:name="ru.mirea.pavlovve.cybersporttracker.presentation.logos.LogosFragment"
+        android:label="@string/logos_title"
+        tools:layout="@layout/fragment_logos" />
+
+    <fragment
+        android:id="@+id/teamDetailsFragment"
+        android:name="ru.mirea.pavlovve.cybersporttracker.presentation.teamdetails.TeamDetailsFragment"
+        android:label="@string/team_details_title"
+        tools:layout="@layout/fragment_team_details">
+        <argument
+            android:name="teamId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+    </fragment>
+</navigation>

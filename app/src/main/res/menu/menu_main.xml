@@ -2,17 +2,22 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/nav_teams"
+        android:id="@+id/teamsFragment"
         android:icon="@drawable/ic_teams"
         android:title="@string/teams_title" />
 
     <item
-        android:id="@+id/nav_favorites"
+        android:id="@+id/favoritesFragment"
         android:icon="@drawable/ic_favorite_border"
         android:title="@string/nav_favorites" />
 
     <item
-        android:id="@+id/nav_profile"
+        android:id="@+id/logosFragment"
+        android:icon="@drawable/ic_scan_logo"
+        android:title="@string/nav_logos" />
+
+    <item
+        android:id="@+id/profileFragment"
         android:icon="@drawable/ic_profile"
         android:title="@string/btn_profile" />
 

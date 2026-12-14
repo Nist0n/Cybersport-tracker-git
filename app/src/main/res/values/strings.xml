@@ -86,4 +86,33 @@
     <string name="profile_row_login">Логин</string>
     <string name="profile_row_email">E-mail</string>
     <string name="profile_row_favorites">Избранных команд</string>
+
+    <!-- Распознавание логотипов команд -->
+    <string name="nav_logos">Логотипы</string>
+    <string name="logos_title">Распознавание логотипов</string>
+    <string name="logos_subtitle">Определите киберспортивную команду по логотипу с помощью обученной TensorFlow Lite модели</string>
+    <string name="logos_preview_description">Выбранное изображение логотипа</string>
+    <string name="logos_select_hint">Выберите изображение, сделайте фото или нажмите на пример ниже</string>
+    <string name="logos_selected">Изображение выбрано. Нажмите «Распознать логотип»</string>
+    <string name="logos_gallery">Галерея</string>
+    <string name="logos_camera">Камера</string>
+    <string name="logos_recognize">Распознать логотип</string>
+    <string name="logos_result_recognized">Логотип распознан</string>
+    <string name="logos_result_unknown">Логотип не распознан</string>
+    <string name="logos_result_unknown_value">Неизвестная команда</string>
+    <string name="logos_confidence">Уверенность модели: %1$d%%</string>
+    <string name="logos_nearest">Максимальное сходство: %1$d%% (ниже порога)</string>
+    <string name="logos_top_title">Ближайшие варианты:</string>
+    <string name="logos_model_line">Модель: %1$s · 1024 признака · %2$d мс</string>
+    <string name="logos_error_title">Ошибка распознавания</string>
+    <string name="logos_error_value">—</string>
+    <string name="logos_camera_error">Не удалось открыть камеру: %1$s</string>
+    <string name="logos_samples_title">Встроенные примеры</string>
+    <string name="logos_sample_navi">Пример логотипа NAVI</string>
+    <string name="logos_sample_g2">Пример логотипа G2</string>
+    <string name="logos_sample_faze">Пример логотипа FaZe</string>
+    <string name="logos_sample_spirit">Пример логотипа Team Spirit</string>
+    <string name="logos_sample_vitality">Пример логотипа Team Vitality</string>
+    <string name="logos_model_title">Об используемой модели</string>
+    <string name="logos_model_description">MobileNetV3-Small (float32, 224×224, 4,1 МБ) из MediaPipe ImageEmbedder. Модель обучена на ImageNet и формирует L2-нормированный вектор из 1024 признаков. Приложение сравнивает его с эталонными логотипами 40 команд по косинусному сходству. Инференс выполняется полностью на устройстве, без отправки изображений в сеть.</string>
 </resources>

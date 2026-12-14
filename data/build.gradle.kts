@@ -39,4 +39,5 @@ dependencies {
 
     implementation(libs.lifecycle.livedata)
     implementation(libs.firebase.auth)
+    implementation(libs.mediapipe.tasks.vision)
 }

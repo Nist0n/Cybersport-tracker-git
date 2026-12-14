@@ -1,0 +1,204 @@
+{
+  "references": [
+    {
+      "file": "t1.png",
+      "team": "T1",
+      "tag": "T1"
+    },
+    {
+      "file": "gen.png",
+      "team": "Gen.G Esports",
+      "tag": "GEN"
+    },
+    {
+      "file": "hle.png",
+      "team": "Hanwha Life Esports",
+      "tag": "HLE"
+    },
+    {
+      "file": "dk.png",
+      "team": "Dplus KIA",
+      "tag": "DK"
+    },
+    {
+      "file": "kt.png",
+      "team": "kt Rolster",
+      "tag": "KT"
+    },
+    {
+      "file": "bfx.png",
+      "team": "BNK FEARX",
+      "tag": "BFX"
+    },
+    {
+      "file": "ns.png",
+      "team": "NONGSHIM RED FORCE",
+      "tag": "NS"
+    },
+    {
+      "file": "bro.png",
+      "team": "HANJIN BRION",
+      "tag": "BRO"
+    },
+    {
+      "file": "blg.png",
+      "team": "BILIBILI GAMING",
+      "tag": "BLG"
+    },
+    {
+      "file": "jdg.png",
+      "team": "Beijing JDG Esports",
+      "tag": "JDG"
+    },
+    {
+      "file": "tes.png",
+      "team": "TOP ESPORTS",
+      "tag": "TES"
+    },
+    {
+      "file": "wbg.png",
+      "team": "WeiboGaming",
+      "tag": "WBG"
+    },
+    {
+      "file": "lng.png",
+      "team": "Suzhou LNG Esports",
+      "tag": "LNG"
+    },
+    {
+      "file": "edg.png",
+      "team": "EDWARD GAMING",
+      "tag": "EDG"
+    },
+    {
+      "file": "ig.png",
+      "team": "Invictus Gaming",
+      "tag": "IG"
+    },
+    {
+      "file": "g2.png",
+      "team": "G2 Esports",
+      "tag": "G2"
+    },
+    {
+      "file": "fnc.png",
+      "team": "Fnatic",
+      "tag": "FNC"
+    },
+    {
+      "file": "sk.png",
+      "team": "SK Gaming",
+      "tag": "SK"
+    },
+    {
+      "file": "vit.png",
+      "team": "Team Vitality",
+      "tag": "VIT"
+    },
+    {
+      "file": "kc.png",
+      "team": "Karmine Corp",
+      "tag": "KC"
+    },
+    {
+      "file": "rge.png",
+      "team": "Rogue",
+      "tag": "RGE"
+    },
+    {
+      "file": "c9.png",
+      "team": "Cloud9 Kia",
+      "tag": "C9"
+    },
+    {
+      "file": "fly.png",
+      "team": "FlyQuest",
+      "tag": "FLY"
+    },
+    {
+      "file": "100t.png",
+      "team": "100 Thieves",
+      "tag": "100T"
+    },
+    {
+      "file": "dig.png",
+      "team": "Dignitas",
+      "tag": "DIG"
+    },
+    {
+      "file": "sr.png",
+      "team": "Shopify Rebellion",
+      "tag": "SR"
+    },
+    {
+      "file": "nrg.png",
+      "team": "NRG",
+      "tag": "NRG"
+    },
+    {
+      "file": "loud.png",
+      "team": "LOUD",
+      "tag": "LOUD"
+    },
+    {
+      "file": "fur.png",
+      "team": "FURIA",
+      "tag": "FUR"
+    },
+    {
+      "file": "psg.png",
+      "team": "PSG Talon",
+      "tag": "PSG"
+    },
+    {
+      "file": "gam.png",
+      "team": "GAM Esports",
+      "tag": "GAM"
+    },
+    {
+      "file": "cfo.png",
+      "team": "CTBC Flying Oyster",
+      "tag": "CFO"
+    },
+    {
+      "file": "pain.png",
+      "team": "paiN Gaming",
+      "tag": "PAIN"
+    },
+    {
+      "file": "local_navi.png",
+      "team": "NAVI",
+      "tag": "NAVI"
+    },
+    {
+      "file": "local_g2.png",
+      "team": "G2 Esports",
+      "tag": "G2"
+    },
+    {
+      "file": "local_faze.png",
+      "team": "FaZe Clan",
+      "tag": "FaZe"
+    },
+    {
+      "file": "local_spirit.png",
+      "team": "Team Spirit",
+      "tag": "Spirit"
+    },
+    {
+      "file": "local_vitality.png",
+      "team": "Team Vitality",
+      "tag": "Vitality"
+    },
+    {
+      "file": "rng.png",
+      "tag": "RNG",
+      "team": "Royal Never Give Up"
+    },
+    {
+      "file": "red.png",
+      "tag": "RED",
+      "team": "RED Canids"
+    }
+  ]
+}

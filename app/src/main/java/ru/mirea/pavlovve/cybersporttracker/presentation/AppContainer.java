@@ -53,7 +53,7 @@ public class AppContainer {
 
     private final NetworkApi networkApi = new NetworkApi();
     private final MockUserStore userStore = new MockUserStore();
-    private final TfliteLogoDataSource logoDataSource = new TfliteLogoDataSource();
+    private final TfliteLogoDataSource logoDataSource;
     private final AuthDataSource authDataSource = new CompositeAuthDataSource(
             new FirebaseAuthDataSource(), new MockAuthDataSource(userStore));
 
@@ -87,6 +87,7 @@ public class AppContainer {
     private AppContainer(Context context) {
         Context appContext = context.getApplicationContext();
 
+        this.logoDataSource = new TfliteLogoDataSource(appContext);
         this.clientStorage = new SharedPreferencesClientStorage(appContext);
         this.database = AppDatabase.getInstance(appContext);
 

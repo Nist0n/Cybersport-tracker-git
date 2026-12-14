@@ -1,6 +1,7 @@
 package ru.mirea.pavlovve.cybersporttracker.data.repository;
 
 import ru.mirea.pavlovve.cybersporttracker.data.source.TfliteLogoDataSource;
+import ru.mirea.pavlovve.cybersporttracker.domain.models.LogoRecognitionResult;
 import ru.mirea.pavlovve.cybersporttracker.domain.repository.LogoRecognitionRepository;
 
 public class LogoRecognitionRepositoryImpl implements LogoRecognitionRepository {
@@ -12,7 +13,11 @@ public class LogoRecognitionRepositoryImpl implements LogoRecognitionRepository 
     }
 
     @Override
-    public String recognizeLogo(String imageUri) {
-        return logoDataSource.classify(imageUri);
+    public LogoRecognitionResult recognizeLogo(String imageUri) {
+        return logoDataSource.recognize(imageUri);
+    }
+
+    public String getModelName() {
+        return logoDataSource.getModelName();
     }
 }

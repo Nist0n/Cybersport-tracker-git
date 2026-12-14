@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
@@ -24,7 +25,6 @@ import com.squareup.picasso.Picasso;
 import java.util.List;
 import java.util.Locale;
 
-import ru.mirea.pavlovve.cybersporttracker.MainActivity;
 import ru.mirea.pavlovve.cybersporttracker.R;
 import ru.mirea.pavlovve.cybersporttracker.domain.models.Match;
 import ru.mirea.pavlovve.cybersporttracker.domain.models.Team;
@@ -34,7 +34,7 @@ import ru.mirea.pavlovve.cybersporttracker.presentation.common.RegionNames;
 
 public class TeamDetailsFragment extends Fragment {
 
-    private static final String ARG_TEAM_ID = "arg_team_id";
+    private static final String ARG_TEAM_ID = "teamId";
 
     private TeamDetailsViewModel viewModel;
     private View root;
@@ -67,7 +67,7 @@ public class TeamDetailsFragment extends Fragment {
 
         int teamId = requireArguments().getInt(ARG_TEAM_ID, -1);
         if (teamId <= 0) {
-            getParentFragmentManager().popBackStack();
+            Navigation.findNavController(view).navigateUp();
             return;
         }
 
@@ -80,7 +80,7 @@ public class TeamDetailsFragment extends Fragment {
         progressView = view.findViewById(R.id.progressDetails);
 
         view.findViewById(R.id.buttonBack).setOnClickListener(v ->
-                getParentFragmentManager().popBackStack());
+                Navigation.findNavController(v).navigateUp());
         view.findViewById(R.id.buttonFavoriteDetails).setOnClickListener(v -> {
             if (authorized) {
                 viewModel.toggleFavorite();
@@ -88,10 +88,6 @@ public class TeamDetailsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), LoginActivity.class));
             }
         });
-
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) requireActivity()).setBottomNavVisible(false);
-        }
 
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessage().observe(getViewLifecycleOwner(), messageRes ->
@@ -116,7 +112,7 @@ public class TeamDetailsFragment extends Fragment {
         errorShown = false;
 
         if (uiState.isNotFound()) {
-            getParentFragmentManager().popBackStack();
+            Navigation.findNavController(root).navigateUp();
             return;
         }
         Team team = uiState.getTeam();
@@ -278,9 +274,6 @@ public class TeamDetailsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) requireActivity()).setBottomNavVisible(true);
-        }
         root = null;
         contentView = null;
         progressView = null;
